@@ -32,6 +32,7 @@ import type {
 } from '#lib/types/index.ts';
 import type { ModelSidecarBadge } from '#lib/types/models.js';
 import { repoOf } from '#lib/utils/model-names.ts';
+import { getModelProfileConflict } from '#lib/utils/model-profile.ts';
 import { isAuxSidecar, isDraftSidecar, sidecarFromFileToken } from '#lib/utils/sidecars.ts';
 import { browser } from '$app/env';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
@@ -506,6 +507,16 @@ export class ModelStatusManager {
 		if (this.host.isModelLoaded(modelId)) return;
 
 		if (this.loadingStates.get(modelId)) return;
+
+		const candidate = this.host.routerModels.find((model) => model.id === modelId);
+		const conflict = getModelProfileConflict(candidate, this.host.routerModels);
+
+		if (conflict) {
+			const message = `${this.host.toDisplayName(modelId)} conflicts with loaded model ${this.host.toDisplayName(conflict.modelId)} on hardware group ${conflict.group}`;
+			this.host.error = message;
+			toast.error(message);
+			throw new Error(message);
+		}
 
 		this.loadingStates.set(modelId, true);
 		this.host.error = null;

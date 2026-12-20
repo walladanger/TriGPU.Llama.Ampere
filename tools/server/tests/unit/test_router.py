@@ -495,6 +495,42 @@ def test_router_reload_models():
         os.remove(preset_path)
 
 
+def test_router_profile_conflict_tags_block_incompatible_loads():
+    """Shared profile-conflict tags stop incompatible preset profiles running together."""
+    global server
+
+    preset_path = os.path.join(TMP_DIR, "test_profile_conflicts.ini")
+    first = "profile-3090-a"
+    second = "profile-3090-pair"
+
+    with open(preset_path, "w") as f:
+        f.write(
+            f"[{first}]\n"
+            "hf-repo = ggml-org-dev/tinygemma3-GGUF:Q8_0\n"
+            "tags = profile-conflict:3090-a\n"
+            "\n"
+            f"[{second}]\n"
+            "hf-repo = ggml-org-dev/test-model-stories260K\n"
+            "tags = profile-conflict:3090-a,profile-conflict:3090-b\n"
+        )
+
+    server.models_max = 2
+    server.models_preset = preset_path
+    server.start()
+
+    try:
+        _load_model_and_wait(first, timeout=120)
+
+        res = server.make_request("POST", "/models/load", data={"model": second})
+        assert res.status_code == 400
+        assert "conflicts with running model" in res.body["error"]["message"]
+        assert "profile group '3090-a'" in res.body["error"]["message"]
+        assert _get_model_status(first) == "loaded"
+        assert _get_model_status(second) == "unloaded"
+    finally:
+        os.remove(preset_path)
+
+
 def test_router_dedup_cache_models():
     """dedup-cache-models hides the cache entry backing a preset from GET /models"""
     global server

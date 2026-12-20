@@ -506,6 +506,19 @@ static bool has_sidecar(const std::vector<std::string> & sidecars, const std::st
     return std::find(sidecars.begin(), sidecars.end(), kind) != sidecars.end();
 }
 
+static std::optional<std::string> model_profile_conflict(
+        const server_model_meta & candidate, const server_model_meta & running) {
+    static const std::string prefix = "profile-conflict:";
+
+    for (const auto & tag : candidate.tags) {
+        if (!string_starts_with(tag, prefix) || !running.tags.count(tag)) {
+            continue;
+        }
+        return tag.substr(prefix.size());
+    }
+    return std::nullopt;
+}
+
 // reject a sidecar kind no download can pull
 static void check_sidecar(const std::string & kind) {
     std::vector<std::string> kinds;
@@ -1171,6 +1184,21 @@ void server_models::load(const std::string & name, const load_options & opts) {
             throw std::runtime_error("model name=" + name + " is not found");
         }
         if (opts.role == SERVER_ROLE_INSTANCE) {
+            std::unique_lock<std::mutex> lk(mutex);
+            const auto candidate = mapping.find(name);
+            if (candidate != mapping.end()) {
+                for (const auto & [running_name, running] : mapping) {
+                    if (running_name == name || !running.meta.is_running()) {
+                        continue;
+                    }
+                    const auto conflict = model_profile_conflict(candidate->second.meta, running.meta);
+                    if (conflict.has_value()) {
+                        throw std::invalid_argument("model '" + name + "' conflicts with running model '" +
+                            running_name + "' on profile group '" + *conflict + "'");
+                    }
+                }
+            }
+            lk.unlock();
             sched->make_room(name);
         }
     }
@@ -1221,6 +1249,19 @@ void server_models::load(const std::string & name, const load_options & opts) {
     if (meta.status != SERVER_MODEL_STATUS_UNLOADED) {
         SRV_INF("model %s is not ready\n", name.c_str());
         return;
+    }
+
+    if (opts.role == SERVER_ROLE_INSTANCE) {
+        for (const auto & [running_name, running] : mapping) {
+            if (running_name == name || !running.meta.is_running()) {
+                continue;
+            }
+            const auto conflict = model_profile_conflict(meta, running.meta);
+            if (conflict.has_value()) {
+                throw std::invalid_argument("model '" + name + "' conflicts with running model '" +
+                    running_name + "' on profile group '" + *conflict + "'");
+            }
+        }
     }
 
     // Re-check capacity under the lock to prevent concurrent loads from
