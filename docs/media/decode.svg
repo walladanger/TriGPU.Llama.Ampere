@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="330" viewBox="0 0 960 330" role="img" aria-labelledby="title desc">
+<title id="title">Qwen4-35B-A3B · historical decode throughput</title><desc id="desc">Four-user replica on two RTX 3090s. Mixed desktop 728.5 tokens per second. Headless 893.0.</desc>
+<rect width="960" height="330" rx="22" fill="#12151a"/>
+<g fill="#f7f9ff" font-family="Segoe UI,Arial,sans-serif"><text x="38" y="50" font-size="25" font-weight="bold">Qwen4-35B-A3B    /    Decode throughput</text>
+<text x="38" y="84" fill="#b3c1d6" font-size="18">2 × RTX 3090   ·   Four-user replica   ·   24 GB HQ   ·   4.6 bpw + DFlash 2/MTP</text>
+<g transform="translate(38 120)"><text y="27" font-size="20">Mixed desktop</text><rect x="158" width="437.1" height="40" rx="8" fill="#679dfb"/><text x="715" y="27" font-size="20">728.5 tok/s</text></g><g transform="translate(38 198)"><text y="27" font-size="20">Headless</text><rect x="158" width="535.8" height="40" rx="8" fill="#006aff"/><text x="715" y="27" font-size="20">893.0 tok/s</text></g>
+<text x="38" y="291" font-size="17" fill="#b3c1d6">Source  /  llamAmpere README at ec6e0ae   ·   Historical figures, unverified in this preview</text></g></svg>
