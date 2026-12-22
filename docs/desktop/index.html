@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>llamAmpere — Local Preview</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--dim:#8b949e;--accent:#58a6ff;--green:#3fb950}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.hero{text-align:center;padding:3rem 1rem 2rem;background:var(--surface);border-bottom:1px solid var(--border)}
+.hero h1{font-size:2.2rem;margin-bottom:.5rem}
+.hero p{color:var(--dim);max-width:600px;margin:0 auto}
+.badge{display:inline-block;background:var(--green);color:var(--bg);font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:12px;vertical-align:middle;margin-left:.5rem}
+.screenshot{max-width:100%;height:auto;border:1px solid var(--border);border-radius:8px;margin:2rem auto;display:block}
+.section{max-width:860px;margin:0 auto;padding:2rem 1rem}
+.section h2{font-size:1.4rem;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:.5rem}
+.links{list-style:none;display:flex;flex-wrap:wrap;gap:.75rem}
+.links li{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.5rem 1rem}
+.links a{font-weight:600}
+.note{background:var(--surface);border-left:3px solid var(--accent);padding:1rem;margin:1.5rem 0;font-size:.9rem;color:var(--dim)}
+footer{text-align:center;padding:2rem 1rem;color:var(--dim);font-size:.8rem;border-top:1px solid var(--border)}
+img{max-width:100%;height:auto}
+@media(max-width:600px){.hero h1{font-size:1.5rem}.links{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="hero">
+<h1>llamAmpere <span class="badge">Local Preview</span></h1>
+<p>A GPU-accelerated LLM inference toolkit. This page documents the <strong>local development preview</strong> for Windows 11.</p>
+<img class="screenshot" src="../media/hero.png" alt="llamAmpere hero banner">
+</header>
+<main class="section">
+<h2>Desktop Monitor</h2>
+<img src="../media/gpu-activity.png" alt="GPU activity development monitor screenshot">
+<h2>Historical Decode Throughput</h2>
+<img src="../media/decode.svg" alt="Historical decode throughput chart sourced from commit ec6e0ae">
+<div class="note">Benchmarks above are historical figures from commit <a href="https://github.com/walladanger/llamAmpere/blob/ec6e0aec62e1971a42a656beb5bbdf4c6bd31ecc/README.md">ec6e0ae</a>. No new benchmarks were run for this page.</div>
+<h2>Preview Pull Requests</h2>
+<ul class="links">
+<li><a href="https://github.com/walladanger/llamAmpere/pull/9">#9 GUI</a></li>
+<li><a href="https://github.com/walladanger/llamAmpere/pull/6">#6 CLI</a></li>
+<li><a href="https://github.com/walladanger/llamAmpere/pull/10">#10 Shortcuts</a></li>
+</ul>
+</main>
+<footer>llamAmpere · Windows preview · <a href="https://github.com/walladanger/llamAmpere">Source</a></footer>
+</body>
+</html>

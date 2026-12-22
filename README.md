@@ -1,5 +1,33 @@
 # llamAmpere
 
+![llamAmpere](docs/media/hero.png)
+
+## Windows 11 preview
+
+Choose the [desktop interface](https://github.com/walladanger/llamAmpere/pull/9) for model selection, chat and GPU telemetry or the [console](https://github.com/walladanger/llamAmpere/pull/6) for a terminal session. The [two shortcuts](https://github.com/walladanger/llamAmpere/pull/10) use separate icons. These are development branches. CUDA validation and installer acceptance are pending.
+
+With the preview branches combined, install the .NET 8 SDK and run from the repository root in CMD. Substitute your own trusted server executable and GGUF paths.
+
+```bat
+dotnet build desktop -c Release
+dotnet build desktop-cli -c Release
+Install-Shortcuts.cmd
+desktop\bin\Release\net8.0-windows\llamAmpere.exe
+desktop-cli\bin\Release\net8.0\llamAmpere.Cli.exe --server "D:\runtime\llama-server.exe" --model "D:\models\model.gguf" --gpus 0 --context 32768
+```
+
+Use `--help` for additional options. Close the GUI backend before reusing its port. The separate development monitor below shows two Unsloth workers and an unassigned display card. It samples local telemetry during real work.
+
+![Development monitor](docs/media/gpu-activity.png)
+
+### Historical performance
+
+[![Four-user replica decode throughput across two RTX 3090s](docs/media/decode.svg)](https://github.com/walladanger/llamAmpere/blob/ec6e0aec62e1971a42a656beb5bbdf4c6bd31ecc/README.md)
+
+[Original runtime measurements](https://github.com/walladanger/llamAmpere/blob/ec6e0aec62e1971a42a656beb5bbdf4c6bd31ecc/README.md) predate the Windows preview. No new measurements were taken. [Landing page source](docs/desktop/index.html) · [Production checklist](https://github.com/walladanger/Agent-Production-Tracker/blob/production-state/PRODUCTION-CHECKLIST.md)
+
+## Runtime
+
 **llamAmpere** is [llama.cpp](https://github.com/ggml-org/llama.cpp) (mainline v1.0) tuned for **NVIDIA RTX 30-series (Ampere, `sm_86`)** GPUs from 8 GB to 24 GB. It combines custom Ampere CUDA kernels, our 4-bit **SJ-KVaRN** KV cache (which shrinks conversation memory roughly 4× so long chats fit in VRAM), Dynamic Tiered KV host-RAM failover, per-card quantized models, and one-flag `--preset` defaults across Linux, Windows, Docker, vision (`--mmproj`), and an OpenAI-compatible server.
 
 > **Quick Glossary:**
