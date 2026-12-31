@@ -526,8 +526,20 @@ class common_peg_parser_builder {
     // Branches must not share a delimiter. With optional, the input may end before any delimiter.
     //   S -> C (D1 R1 | D2 R2 | ...)
     common_peg_parser through(const common_peg_parser & content, const std::vector<common_peg_until_branch> & branches, bool optional = false);
-    common_peg_parser through(const common_peg_parser & content, std::initializer_list<common_peg_until_branch> branches, bool optional = false) { return through(content, std::vector<common_peg_until_branch>(branches), optional); }
-    common_peg_parser through(const common_peg_parser & content, const common_peg_parser & delimiter) { return through(content, { { delimiter } }); }
+    // Loop-based body instead of the vector(initializer_list) constructor: MSVC 14.29 hits an
+    // internal compiler error (C1001 in convert.cpp) when converting initializer_list to vector here.
+    common_peg_parser through(const common_peg_parser & content, std::initializer_list<common_peg_until_branch> branches, bool optional = false) {
+        std::vector<common_peg_until_branch> v;
+        v.reserve(branches.size());
+        for (const auto & branch : branches) { v.push_back(branch); }
+        return through(content, v, optional);
+    }
+    // Avoid a braced initializer_list temporary here as well: MSVC 14.29 ICEs building it (C1001).
+    common_peg_parser through(const common_peg_parser & content, const common_peg_parser & delimiter) {
+        std::vector<common_peg_until_branch> branches;
+        branches.push_back(common_peg_until_branch{delimiter});
+        return through(content, branches);
+    }
     common_peg_parser through(const common_peg_parser & content, const std::string & delimiter) { return through(content, literal(delimiter)); }
 
     // Matches between min and max repetitions of a parser (inclusive).

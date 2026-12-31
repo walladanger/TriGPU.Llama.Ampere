@@ -1,0 +1,38 @@
+name: Portable Windows build
+
+# Manual only: builds a portable ZIP (llama-server with CUDA + embedded web UI)
+# and uploads it as a workflow artifact.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    runs-on: windows-2022
+
+    steps:
+      - name: Clone
+        uses: actions/checkout@v6
+
+      - name: Install Cuda Toolkit
+        uses: ./.github/actions/windows-setup-cuda
+        with:
+          cuda_version: '12.4'
+          cuda_arch: x64
+
+      - name: Install Ninja
+        run: choco install ninja -y --no-progress
+
+      - name: Build and package
+        shell: pwsh
+        run: ./scripts/portable-windows.ps1 -BuildDirectory build -OutputDirectory dist
+
+      - name: Upload portable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: llamAmpere-portable-win-x64
+          path: dist/*.zip
+          if-no-files-found: error
